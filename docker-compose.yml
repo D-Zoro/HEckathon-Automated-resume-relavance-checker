@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - .env
+    environment:
+      # Fallback defaults if not defined in .env
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/data.db}
+      VECTOR_STORE_DIR: ${VECTOR_STORE_DIR:-/data/vectorstore}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2:-false}
+      LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT:-resume-relevance}
+      LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY:-}
+    volumes:
+      - backend_data:/data
+    ports:
+      - "8000:8000"
+  frontend:
+    build: ./frontend
+    env_file:
+      - .env
+    environment:
+      API_URL: ${API_URL:-http://backend:8000}
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+volumes:
+  backend_data:
